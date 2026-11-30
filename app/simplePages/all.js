@@ -928,3 +928,12 @@ angular.module('myApp.wheretheyfall', ['ngRoute'])
   }])
   .controller('wheretheyfallCtrl', [function() {}]);
 	
+angular.module('myApp.oceanwav', ['ngRoute'])
+  .config(['$routeProvider', function($routeProvider) {
+    $routeProvider.when('/oceanwav', {
+      templateUrl: 'simplePages/oceanwav.html',
+      controller: 'oceanwavCtrl'
+    });
+  }])
+  .controller('oceanwavCtrl', [function() {}]);
+	
