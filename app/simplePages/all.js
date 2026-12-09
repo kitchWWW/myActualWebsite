@@ -937,3 +937,12 @@ angular.module('myApp.oceanwav', ['ngRoute'])
   }])
   .controller('oceanwavCtrl', [function() {}]);
 	
+angular.module('myApp.informationDensity', ['ngRoute'])
+  .config(['$routeProvider', function($routeProvider) {
+    $routeProvider.when('/informationDensity', {
+      templateUrl: 'simplePages/informationDensity.html',
+      controller: 'informationDensityCtrl'
+    });
+  }])
+  .controller('informationDensityCtrl', [function() {}]);
+	

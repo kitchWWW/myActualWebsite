@@ -17,7 +17,7 @@ data = [
 	['https://go.brianellissound.com/SUPPRESSION/index.html','SUPRESSION','conceptual noise single', 2026, True, ["listen"]],
 	['/comeRestHere','come, rest here','hypercube ensemble', 2026, True, ["listen","perform"]],
 	['https://www.instagram.com/p/DVTkA5EDiC8/','FLAPO','flash laptop and phone orchestra', 2026, True, []],
-	['https://go.brianellissound.com/informationDensity/index.html','Information Density','laptop orchestra', 2026, True, ["perform"]],
+	['/informationDensity','Information Density','laptop orchestra', 2026, True, ["perform"]],
 	['/bothOurTears','(both our tears have run dry)','conversational duet', 2026, True, ["listen","perform"]],
 	['https://go.brianellissound.com/sept_30_field_recordings/index.html','sept_30','field recordings', 2026, True, ["listen"]],
 	['https://go.brianellissound.com/french_shuffle/index.html','french_shuffle','field recordings', 2026, True, ["listen"]],
