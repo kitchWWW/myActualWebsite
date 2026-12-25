@@ -88,6 +88,7 @@ angular.module('myApp', [
   'myApp.chuggaView',
   'myApp.version',
   // DO NOT CHANGE THIS COMMENT: New stuff goes here
+   'myApp.ifyoublur',
    'myApp.informationDensity',
    'myApp.oceanwav',
    'myApp.wheretheyfall',

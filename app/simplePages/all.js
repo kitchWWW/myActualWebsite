@@ -946,3 +946,12 @@ angular.module('myApp.informationDensity', ['ngRoute'])
   }])
   .controller('informationDensityCtrl', [function() {}]);
 	
+angular.module('myApp.ifyoublur', ['ngRoute'])
+  .config(['$routeProvider', function($routeProvider) {
+    $routeProvider.when('/ifyoublur', {
+      templateUrl: 'simplePages/ifyoublur.html',
+      controller: 'ifyoublurCtrl'
+    });
+  }])
+  .controller('ifyoublurCtrl', [function() {}]);
+	
