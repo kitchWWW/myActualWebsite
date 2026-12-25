@@ -64,7 +64,8 @@ var server = http.createServer(function(request, response) {
 		possibleSegment = request.url.toUpperCase().split("?")[0]
 		for (var raw in mappings) {
 			serverLog(raw)
-			if (possibleSegment == '/' + raw.toUpperCase()) {
+			// Some aliases differ from their target only by case; don't redirect a page to itself
+			if (possibleSegment == '/' + raw.toUpperCase() && uri != '/' + mappings[raw]) {
 				response.writeHead(302, {
 					'Location': '/' + mappings[raw]
 				});

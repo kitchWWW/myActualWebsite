@@ -279,13 +279,10 @@ button{
 }
 
 
-/* PDF embeds: hidden on mobile (download link handles it), visible on desktop */
-.pdf-embed-container {
-  display: none;
-}
-@media (min-width: 600px) {
-  .pdf-embed-container {
-    display: block;
+/* PDF embeds: shorter on phones so there is room to scroll past them */
+@media (max-width: 599px) {
+  .pdf-embed-container iframe {
+    height: 70vh;
   }
 }
 

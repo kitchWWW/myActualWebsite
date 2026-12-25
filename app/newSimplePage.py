@@ -59,12 +59,14 @@ A live improvisation broo.
   >Score download</a
 >
 <br />
-<embed
-  src="https://go.brianellissound.com/res/After_Closeness_Lines.pdf"
-  type="application/pdf"
+<div class="pdf-embed-container">
+<iframe
+  src="https://go.brianellissound.com/pdfviewer/index.html?file=/res/After_Closeness_Lines.pdf"
   width="100%"
   height="800px"
-/>
+  frameborder="0"
+></iframe>
+</div>
 """)
 fd.close()
 

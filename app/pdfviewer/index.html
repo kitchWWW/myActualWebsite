@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  PDF preview used in iframes across brianellissound.com.
+  Hosted at https://go.brianellissound.com/pdfviewer/index.html so it shares an
+  origin with the PDFs (no CORS setup needed). This file is the source copy: the
+  live one, plus pdf.js 4.10.38 (legacy build), is in s3://go.brianellissound.com/pdfviewer/
+  Usage: /pdfviewer/index.html?file=/res/Some_Score.pdf
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF preview</title>
+<style>
+  html, body { margin: 0; background: #e4e4e4; font: 14px/1.4 -apple-system, Helvetica, Arial, sans-serif; color: #222; }
+  #bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 8px 12px; background: #fff; border-bottom: 1px solid #ccc; }
+  #bar a { color: inherit; }
+  #pages { padding: 8px; }
+  .page { position: relative; margin: 0 auto 8px; max-width: 1000px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .page canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="bar"><span id="status">Loading…</span><a id="open" target="_blank" rel="noopener">Open PDF</a></div>
+<div id="pages"></div>
+<script type="module">
+const status = document.getElementById('status');
+const pagesEl = document.getElementById('pages');
+const file = new URL(new URLSearchParams(location.search).get('file') || '', location.origin);
+
+async function start() {
+  // Only ever open PDFs from this site.
+  if (file.origin !== location.origin || !/\.pdf$/i.test(file.pathname)) throw new Error('bad file');
+  document.getElementById('open').href = file.href;
+
+  const pdfjs = await import('./pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', location.href).href;
+  const pdf = await pdfjs.getDocument({
+    url: file.href,
+    isEvalSupported: false,
+    cMapUrl: new URL('./cmaps/', location.href).href,
+    cMapPacked: true,
+    standardFontDataUrl: new URL('./standard_fonts/', location.href).href
+  }).promise;
+  status.textContent = pdf.numPages + (pdf.numPages === 1 ? ' page' : ' pages');
+
+  // Draw pages only near the viewport, and free them afterwards: iOS Safari
+  // blanks canvases once their total memory gets too high.
+  const draw = async (el) => {
+    if (el.task || el.busy) return;
+    el.busy = true;
+    try {
+      const page = await pdf.getPage(el.num);
+      const base = page.getViewport({ scale: 1 });
+      el.style.aspectRatio = base.width + ' / ' + base.height;
+      if (!el.near) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: el.clientWidth * ratio / base.width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      el.task = page.render({ canvasContext: canvas.getContext('2d'), viewport });
+      el.drawnWidth = el.clientWidth;
+      el.replaceChildren(canvas);
+      await el.task.promise;
+      el.dataset.done = '1';
+    } catch (e) {
+      if (e.name !== 'RenderingCancelledException') { el.near = false; console.error(e); }
+    } finally {
+      el.busy = false;
+      if (el.near && !el.task) draw(el);
+    }
+  };
+  const clear = (el) => {
+    if (el.task) el.task.cancel();
+    el.task = null;
+    delete el.dataset.done;
+    const c = el.querySelector('canvas');
+    if (c) { c.width = c.height = 0; c.remove(); }
+  };
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    e.target.near = e.isIntersecting;
+    e.isIntersecting ? draw(e.target) : clear(e.target);
+  }), { rootMargin: '600px 0px' });
+
+  const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const el = document.createElement('div');
+    el.className = 'page';
+    el.num = n;
+    el.style.aspectRatio = first.width + ' / ' + first.height;
+    pagesEl.append(el);
+    seen.observe(el);
+  }
+
+  let timer;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => document.querySelectorAll('.page').forEach((el) => {
+      if (el.near && el.drawnWidth !== el.clientWidth) { clear(el); draw(el); }
+    }), 200);
+  });
+}
+start().catch((e) => {
+  console.error(e);
+  status.textContent = 'Preview unavailable';
+});
+</script>
+</body>
+</html>

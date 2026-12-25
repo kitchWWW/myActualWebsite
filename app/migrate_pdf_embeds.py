@@ -3,10 +3,10 @@
 migrate_pdf_embeds.py
 
 Replaces all <embed ... type="application/pdf" ...> tags with <iframe> tags
-using Google Docs Viewer, which renders PDFs inline in modern browsers.
+using our pdf.js viewer (pdfviewer/index.html), which works on desktop and iOS.
 
 Chrome 115+ dropped cross-origin inline PDF rendering for <embed>/<object>;
-the Google Docs Viewer iframe approach works across all major browsers.
+the pdf.js viewer iframe works across all major browsers.
 
 Usage:
     python migrate_pdf_embeds.py [--dry-run]
@@ -48,12 +48,9 @@ ATTR_HEIGHT = re.compile(r'\bheight=["\']([^"\']+)["\']', re.IGNORECASE)
 
 
 def make_iframe(src: str, width: str, height: str) -> str:
-    encoded_src = src  # Google Viewer accepts plain URLs here; no manual encoding needed.
-    viewer_url = f"https://docs.google.com/viewer?url={encoded_src}&embedded=true"
-    # .pdf-embed-container is display:none below 600px (see webApp.css).
-    # iOS Safari ignores overflow:hidden on iframes — the iframe content's internal
-    # layout still affects the viewport and causes page zoom-out. Hiding on mobile
-    # is the correct fix; the download link above handles the mobile use case.
+    # The viewer (source: pdfviewer/index.html) only opens PDFs on go.brianellissound.com.
+    path = src.replace("https://go.brianellissound.com", "")
+    viewer_url = f"https://go.brianellissound.com/pdfviewer/index.html?file={path}"
     return (
         f'<div class="pdf-embed-container">\n'
         f'<iframe\n'
