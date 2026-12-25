@@ -39,7 +39,7 @@ data = [
 	['/slowwalking','slow walking','ritual', 2024, True, ["listen"]],
 	['/clapback','Clap Back','solo percussion and live electronics', 2024, True, ["listen", "perform"]],
 	['/goingforward','Going Forward','participatory movement ritual', 2024, False, ["perform"]],
-	['/ifyoublur','If you blur your eyes, water in the glass starts to look like the stars','string quartet and audience', 2024, True, ["listen","perform"]],
+	['/ifyoublur','If you blur your eyes...','string quartet and audience', 2024, True, ["listen","perform"]],
 	['/memoryFieldJournals','Memory Field Journals','cumulative field recordings', 2024, True, ["listen","perform"]],
 	['/drawjam','Draw Jam','participatory graphic scores', 2024, True, ["listen","perform"]],
 	['/differentListening','Different Listening','guided listening experience', 2024, True, ["listen","perform"]],
